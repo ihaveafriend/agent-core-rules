@@ -8,7 +8,7 @@ export default function Page() {
           ▣
         </span>
         <span>视频工具</span>
-        <span className="chip">优先 X</span>
+        <span className="chip">X · YouTube · TikTok</span>
       </header>
       <Downloader />
       <footer>

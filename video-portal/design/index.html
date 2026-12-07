@@ -61,9 +61,9 @@
     <form id="form" novalidate>
       <div class="platforms" role="group" aria-label="平台">
         <button type="button" data-p="auto" aria-pressed="true">自动</button>
-        <button type="button" data-p="tiktok" aria-pressed="false">TikTok</button>
-        <button type="button" data-p="youtube" aria-pressed="false">YouTube</button>
         <button type="button" data-p="x" aria-pressed="false">X</button>
+        <button type="button" data-p="youtube" aria-pressed="false">YouTube</button>
+        <button type="button" data-p="tiktok" aria-pressed="false">TikTok</button>
       </div>
       <label for="video" id="label">视频链接</label>
       <textarea id="video" rows="2" placeholder="https://www.youtube.com/watch?v=… 或 https://vt.tiktok.com/… 或 https://x.com/…/status/…"></textarea>
@@ -92,7 +92,7 @@ const copy = {
   youtube: {eyebrow:'YOUTUBE VIDEO', title:'YouTube 视频下载', subtitle:'粘贴链接，下载 MP4。无需登录，不跳广告页。', label:'YouTube 视频链接', placeholder:'https://www.youtube.com/watch?v=… 或 https://youtu.be/…', tip:'支持 YouTube 公开视频与 Shorts。单个文件最大 48 MB。', empty:'请粘贴 YouTube 视频链接，而不是频道首页。'},
   x: {eyebrow:'X / TWITTER', title:'X 视频下载', subtitle:'粘贴推文链接，下载 MP4。无需登录，不跳广告页。', label:'X / Twitter 链接', placeholder:'https://x.com/user/status/…', tip:'支持 X/Twitter 公开推文中的视频。单个文件最大 48 MB。', empty:'请粘贴带视频的推文链接，而不是个人主页。'}
 };
-let platform='auto', timer, run;
+let platform = 'auto', timer, run;
 const $ = id => document.getElementById(id);
 function apply(){
   const c=copy[platform];
