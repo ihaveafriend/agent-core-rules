@@ -103,51 +103,63 @@ export async function downloadVideo(
 
 async function downloadViaX(url: URL, signal: AbortSignal): Promise<DownloadResult> {
   const extracted = await extractXVideo(url.toString(), signal);
-  const best = extracted.videos[0];
-  if (!best) throw new XExtractError("这条推文里没有视频。", 404);
+  if (!extracted.videos.length) throw new XExtractError("这条推文里没有视频。", 404);
 
-  const mediaUrl = assertXMediaUrl(best.url);
-  const media = await fetch(mediaUrl, {
-    signal,
-    headers: {
-      "User-Agent":
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
-      Accept: "video/mp4,video/*,*/*",
-      Referer: "https://x.com/",
-    },
-    redirect: "follow",
-  });
-
-  if (!media.ok || !media.body) {
-    throw new Error(`x_cdn_http_${media.status}`);
-  }
-
-  const lengthHeader = media.headers.get("content-length");
-  if (lengthHeader && Number(lengthHeader) > MAX_BYTES) {
-    throw new Error("too_large");
-  }
-
-  // Enforce the 48 MB cap while streaming from the allowlisted CDN.
-  let seen = 0;
-  const capped = media.body.pipeThrough(
-    new TransformStream<Uint8Array, Uint8Array>({
-      transform(chunk, controller) {
-        seen += chunk.byteLength;
-        if (seen > MAX_BYTES) {
-          controller.error(new Error("too_large"));
-          return;
-        }
-        controller.enqueue(chunk);
+  // Prefer highest quality that fits under the 48 MB cap.
+  let lastTooLarge = false;
+  for (const candidate of extracted.videos) {
+    const mediaUrl = assertXMediaUrl(candidate.url);
+    const media = await fetch(mediaUrl, {
+      signal,
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
+        Accept: "video/mp4,video/*,*/*",
+        Referer: "https://x.com/",
       },
-    }),
-  );
+      redirect: "follow",
+    });
 
-  return {
-    stream: capped,
-    filename: xFilename(extracted.username || extracted.author, extracted.tweetId, best.quality),
-    contentType: "video/mp4",
-    source: extracted.source,
-  };
+    if (!media.ok || !media.body) {
+      continue;
+    }
+
+    const lengthHeader = media.headers.get("content-length");
+    if (lengthHeader && Number(lengthHeader) > MAX_BYTES) {
+      lastTooLarge = true;
+      // Cancel unused body so we can try the next smaller variant.
+      await media.body.cancel().catch(() => undefined);
+      continue;
+    }
+
+    let seen = 0;
+    const capped = media.body.pipeThrough(
+      new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          seen += chunk.byteLength;
+          if (seen > MAX_BYTES) {
+            controller.error(new Error("too_large"));
+            return;
+          }
+          controller.enqueue(chunk);
+        },
+      }),
+    );
+
+    return {
+      stream: capped,
+      filename: xFilename(
+        extracted.username || extracted.author,
+        extracted.tweetId,
+        candidate.quality,
+      ),
+      contentType: "video/mp4",
+      source: extracted.source,
+    };
+  }
+
+  if (lastTooLarge) throw new Error("too_large");
+  throw new Error("x_cdn_http_failed");
 }
 
 async function sampleFallback(platform: DetectedPlatform): Promise<DownloadResult | null> {
