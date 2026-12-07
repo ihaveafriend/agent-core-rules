@@ -1,0 +1,276 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101316;
+  color: #f4f6f7;
+  font: 1rem/1.58 system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+main {
+  max-width: 710px;
+  margin: 0 auto;
+  padding: 0 clamp(18px, 5vw, 38px) 36px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 25px 0;
+  border-bottom: 1px solid #383f47;
+  font-weight: 650;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #d8fc77;
+  color: #1e2414;
+}
+
+.chip {
+  margin-left: auto;
+  font-size: 0.9rem;
+  color: #cad2d7;
+  border: 1px solid #4b555f;
+  border-radius: 20px;
+  padding: 2px 10px;
+}
+
+.top {
+  padding: 38px 0 23px;
+}
+
+.eyebrow {
+  color: #d8fc77;
+  letter-spacing: 0.15em;
+  font-size: 0.88rem;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.top p {
+  margin: 0;
+}
+
+h1 {
+  margin: 8px 0;
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+.top p:last-child {
+  color: #ccd4d9;
+}
+
+section.card {
+  background: #1b2127;
+  border: 1px solid #404a54;
+  border-radius: 17px;
+  padding: clamp(16px, 5vw, 27px);
+}
+
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.platforms button {
+  flex: 1 1 96px;
+  min-height: 40px;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  color: #f5f6f7;
+  border: 1px solid #697580;
+  background: #28323a;
+}
+
+.platforms button[aria-pressed="true"] {
+  background: #d8fc77;
+  color: #1e2414;
+  border-color: #d8fc77;
+}
+
+label {
+  display: block;
+  font-weight: 680;
+  margin-bottom: 8px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 80px;
+  resize: vertical;
+  background: #11161a;
+  color: #fff;
+  border: 1px solid #65717b;
+  border-radius: 10px;
+  padding: 13px;
+  font: inherit;
+}
+
+textarea::placeholder {
+  color: #a1aab1;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+button.primary,
+a.button {
+  flex: 1 1 152px;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 750;
+  text-align: center;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button.primary {
+  background: #d8fc77;
+  color: #1e2414;
+  border: 1px solid #d8fc77;
+  width: 100%;
+}
+
+.secondary {
+  color: #f5f6f7;
+  border: 1px solid #697580;
+  background: #28323a;
+}
+
+:focus-visible {
+  outline: 2px solid #d8fc77;
+  outline-offset: 3px;
+}
+
+.tip {
+  border-top: 1px solid #404a54;
+  padding-top: 13px;
+  margin: 17px 0 0;
+  color: #d2dbe1;
+}
+
+#status {
+  margin: 12px 0 0;
+  color: #d8fc77;
+}
+
+#status[data-error] {
+  color: #ffb8a7;
+}
+
+footer {
+  margin-top: 15px;
+  color: #b8c2ca;
+  font-size: 0.875rem;
+}
+
+.waiting:not([hidden]) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 15px;
+  padding: 11px 12px;
+  background: #151b1f;
+  border: 1px solid #404a54;
+  border-radius: 10px;
+}
+
+.waiting .elapsed {
+  display: block;
+  color: #cbd6da;
+  font-variant-numeric: tabular-nums;
+}
+
+.waiting > button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  margin-left: auto;
+  border-color: #697580;
+  background: transparent;
+  color: #f4f6f7;
+  font-weight: 650;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #697580;
+}
+
+.spinner {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #56634c;
+  border-top-color: #d8fc77;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.save-actions:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.save-actions > [hidden] {
+  display: none;
+}
+
+.save-actions .save {
+  margin-top: 0;
+  background: #d8fc77;
+  color: #1e2414;
+  border: 1px solid #d8fc77;
+}
+
+.save-actions[data-share] .save {
+  color: #f4f6f7;
+  border: 1px solid #697580;
+  background: #28323a;
+}
+
+.waiting strong {
+  display: block;
+}
