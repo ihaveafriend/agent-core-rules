@@ -1,5 +1,6 @@
 import { downloadVideo, DOWNLOAD_TIMEOUT_MS, publicErrorMessage } from "../../../lib/download";
 import { parseAllowedUrl } from "../../../lib/platforms";
+import { XExtractError } from "../../../lib/x-extract";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
       "X-Platform": parsed.platform,
     });
     if (result.sample) headers.set("X-Sample", "1");
+    if (result.source) headers.set("X-Extract-Source", result.source);
 
     return new Response(result.stream, { status: 200, headers });
   } catch (err) {
@@ -46,9 +48,10 @@ export async function POST(request: Request) {
     if (ctrl.signal.aborted && ctrl.signal.reason === "client") {
       return Response.json({ error: "已取消。" }, { status: 499 });
     }
+    const status = err instanceof XExtractError ? err.status : 502;
     return Response.json(
       { error: publicErrorMessage(message) },
-      { status: 502 },
+      { status },
     );
   } finally {
     clearTimeout(timeout);

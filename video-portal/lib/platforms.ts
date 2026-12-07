@@ -123,7 +123,7 @@ export const PLATFORM_COPY: Record<
     subtitle: "粘贴推文链接，下载 MP4。无需登录，不跳广告页。",
     label: "X / Twitter 链接",
     placeholder: "https://x.com/user/status/…",
-    tip: "支持 X/Twitter 公开推文中的视频。单个文件最大 48 MB。",
+    tip: "优先支持 X 公开推文视频（开源 syndication + FxTwitter 解析）。单个文件最大 48 MB。",
     emptyError: "请粘贴带视频的推文链接，而不是个人主页。",
   },
 };

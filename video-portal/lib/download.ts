@@ -4,6 +4,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import type { DetectedPlatform } from "./platforms";
+import {
+  assertXMediaUrl,
+  extractXVideo,
+  XExtractError,
+  xFilename,
+} from "./x-extract";
 
 export const MAX_BYTES = 48 * 1024 * 1024;
 export const DOWNLOAD_TIMEOUT_MS = 95_000;
@@ -13,6 +19,7 @@ export type DownloadResult = {
   filename: string;
   contentType: string;
   sample?: boolean;
+  source?: string;
 };
 
 function ytDlpBin(): string {
@@ -66,6 +73,11 @@ export async function downloadVideo(
   platform: DetectedPlatform,
   signal: AbortSignal,
 ): Promise<DownloadResult> {
+  // X first: open-source lanes (syndication + FxTwitter), proven without Cobalt/yt-dlp.
+  if (platform === "x") {
+    return downloadViaX(url, signal);
+  }
+
   const cobalt = cobaltBase();
   if (cobalt) {
     return downloadViaCobalt(url, platform, cobalt, signal);
@@ -87,6 +99,55 @@ export async function downloadVideo(
     }
     throw err;
   }
+}
+
+async function downloadViaX(url: URL, signal: AbortSignal): Promise<DownloadResult> {
+  const extracted = await extractXVideo(url.toString(), signal);
+  const best = extracted.videos[0];
+  if (!best) throw new XExtractError("这条推文里没有视频。", 404);
+
+  const mediaUrl = assertXMediaUrl(best.url);
+  const media = await fetch(mediaUrl, {
+    signal,
+    headers: {
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36",
+      Accept: "video/mp4,video/*,*/*",
+      Referer: "https://x.com/",
+    },
+    redirect: "follow",
+  });
+
+  if (!media.ok || !media.body) {
+    throw new Error(`x_cdn_http_${media.status}`);
+  }
+
+  const lengthHeader = media.headers.get("content-length");
+  if (lengthHeader && Number(lengthHeader) > MAX_BYTES) {
+    throw new Error("too_large");
+  }
+
+  // Enforce the 48 MB cap while streaming from the allowlisted CDN.
+  let seen = 0;
+  const capped = media.body.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        seen += chunk.byteLength;
+        if (seen > MAX_BYTES) {
+          controller.error(new Error("too_large"));
+          return;
+        }
+        controller.enqueue(chunk);
+      },
+    }),
+  );
+
+  return {
+    stream: capped,
+    filename: xFilename(extracted.username || extracted.author, extracted.tweetId, best.quality),
+    contentType: "video/mp4",
+    source: extracted.source,
+  };
 }
 
 async function sampleFallback(platform: DetectedPlatform): Promise<DownloadResult | null> {
@@ -285,6 +346,10 @@ export function publicErrorMessage(code: string): string {
   if (code === "cobalt_failed" || code === "cobalt_no_url") return "暂时无法下载这条视频，请稍后重试。";
   if (code === "cobalt_host_mismatch" || code === "cobalt_redirect_blocked") {
     return "下载源校验失败，请稍后重试。";
+  }
+  if (lower.startsWith("x_cdn_http_")) return "X 视频文件拉取失败，请稍后重试。";
+  if (lower.includes("没有视频") || lower.includes("不存在") || lower.includes("不可用") || lower.includes("推文")) {
+    return code;
   }
   if (lower.includes("sign in") || lower.includes("not a bot") || lower.includes("cookies")) {
     return "平台要求验证，暂时无法直接拉取。请配置自建 Cobalt（COBALT_API_URL）后重试。";

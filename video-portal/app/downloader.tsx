@@ -6,7 +6,7 @@ import { PLATFORM_COPY, type Platform } from "../lib/platforms";
 type Status = { text: string; error?: boolean } | null;
 
 export function Downloader() {
-  const [platform, setPlatform] = useState<Platform>("auto");
+  const [platform, setPlatform] = useState<Platform>("x");
   const [url, setUrl] = useState("");
   const [status, setStatus] = useState<Status>(null);
   const [waiting, setWaiting] = useState(false);
@@ -153,10 +153,10 @@ export function Downloader() {
           <div className="platforms" role="group" aria-label="平台">
             {(
               [
-                ["auto", "自动"],
-                ["tiktok", "TikTok"],
-                ["youtube", "YouTube"],
                 ["x", "X"],
+                ["youtube", "YouTube"],
+                ["tiktok", "TikTok"],
+                ["auto", "自动"],
               ] as const
             ).map(([id, label]) => (
               <button
